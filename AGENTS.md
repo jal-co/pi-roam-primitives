@@ -1,7 +1,7 @@
 # For agents working here
 
 Primitives, a Pi Roam plugin (`jalco.primitives`): the repository's root is the plugin, `site/` its demo on the web, `skills/`
-what agents read before they draw with it. This repository is public. `CLAUDE.md` is this file.
+what agents read before they draw with it. This repository is public. `CLAUDE.md` points here.
 
 ## Rules
 
@@ -11,6 +11,7 @@ what agents read before they draw with it. This repository is public. `CLAUDE.md
 - **Names are a promise.** Plugins keep a copy of `primitives.web.ts`, and themes select by `data-primitive` and its attributes. Add
   props freely. A part whose meaning changes gets a new name, and the old one stays.
 - **Plain look only**, from `--semantic-*` tokens, in `@layer primitives.base`. Themes write in `primitives.theme`.
+- **No links in the repository.** Pi refuses to install one with a linked file in it.
 - **`package.json`.** No `dependencies`: `radix.js` is bundled, so an install brings nothing else.
 - Don't format `radix.js` and `radix.d.ts`. `npm run radix` in `site/` makes them.
 - **Screens.** Look at 1280, 962 by 676 and 390 wide, in light and dark, with a theme and without.

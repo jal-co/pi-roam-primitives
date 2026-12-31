@@ -1,5 +1,10 @@
 @layer primitives.base, primitives.theme;
 
+/* Pi Roam sets its interface in the sans of the brand, whose own token says serif. */
+:root {
+	--semantic-font-family-ui: var(--primitive-font-family-sans-serif);
+}
+
 *,
 *::before,
 *::after {

@@ -262,7 +262,7 @@ function Demo() {
 				<p>
 					MIT. Built on <a href="https://www.radix-ui.com/primitives">Radix Primitives</a> and{" "}
 					<a href="https://cmdk.paco.me">cmdk</a>. Plain and Moss use Pi's own fonts inside Pi Roam. I can't ship
-					those, so here they fall back to Georgia.
+					those, so here they fall back to Helvetica or Arial.
 				</p>
 			</footer>
 		</>

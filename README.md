@@ -5,6 +5,8 @@
 The parts a [Pi Roam](https://pi.dev/roam) plugin's interface is made of, behaving right inside Pi Roam. A plugin says what is in them, and the person's
 theme says how they look. Without a theme for them they look like Pi Roam.
 
+![The gallery of parts, with buttons and fields](screenshot.webp)
+
 ## Install
 
 You need Pi Roam 1.10 or later.

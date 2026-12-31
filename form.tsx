@@ -38,6 +38,9 @@ type FieldWords = {
 };
 const InField = createContext<FieldWords | undefined>(undefined);
 
+/** Whether a label is around: a group in it would keep its words from naming the control. */
+const InLabel = createContext(false);
+
 export function FieldRoot({ orientation = "vertical", invalid = false, asChild = false, ...props }: FieldProps) {
 	const id = useId();
 	const [said, setSaid] = useState<readonly string[]>([]);
@@ -47,10 +50,11 @@ export function FieldRoot({ orientation = "vertical", invalid = false, asChild =
 	}, []);
 	const words = useMemo<FieldWords>(() => ({ id, invalid, said, say }), [id, invalid, said, say]);
 	const Element = asChild ? Slot.Root : "div";
+	const labels = use(InLabel);
 	return (
 		<InField value={words}>
 			<Element
-				role="group"
+				role={labels ? undefined : "group"}
 				{...props}
 				data-invalid={invalid ? "" : undefined}
 				data-orientation={orientation}
@@ -63,7 +67,11 @@ export function FieldRoot({ orientation = "vertical", invalid = false, asChild =
 export function FieldLabel({ asChild = false, ...props }: PartProps<"label">) {
 	const field = use(InField);
 	const Element = asChild ? Slot.Root : "label";
-	return <Element htmlFor={field?.id} id={field && `${field.id}-label`} {...props} data-primitive="field-label" />;
+	return (
+		<InLabel value={true}>
+			<Element htmlFor={field?.id} id={field && `${field.id}-label`} {...props} data-primitive="field-label" />
+		</InLabel>
+	);
 }
 
 /** Words the field's control is described by, while they are there. */

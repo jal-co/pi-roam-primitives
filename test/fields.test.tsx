@@ -311,3 +311,18 @@ it("gives fingers 44 pixels and fields the letters iOS doesn't zoom into", async
 	for (const each of screen.getAllByRole("textbox")) assert.equal(getComputedStyle(each).fontSize, "16px");
 	assert.ok(screen.getByRole("button", { name: "Sort: None" }));
 });
+
+it("names a choice by the label around it", async () => {
+	await drawn(
+		<Radio.Group aria-label="When" onValueChange={() => {}} value="tonight">
+			<Field.Label htmlFor="tonight">
+				<Field.Root orientation="horizontal">
+					<Radio.Item id="tonight" value="tonight" />
+					<span>Tonight</span>
+				</Field.Root>
+			</Field.Label>
+		</Radio.Group>,
+	);
+	assert.equal(screen.queryByRole("group"), null);
+	assert.ok(screen.getByRole("radio", { name: "Tonight" }));
+});

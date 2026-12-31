@@ -1,1 +1,14 @@
-{ "root": true, "extends": ["@earendil-works/pi-roam/biome.plugin.json"] }
+{
+	"root": true,
+	"extends": ["@earendil-works/pi-roam/biome.plugin.json"],
+	"files": {
+		"includes": ["**", "!!**/node_modules", "!!site/dist", "!radix.js", "!radix.d.ts", "!primitives.web.ts"]
+	},
+	"linter": {
+		"rules": {
+			"a11y": { "useSemanticElements": "off" },
+			"complexity": { "noImportantStyles": "off" },
+			"style": { "noDescendingSpecificity": "off" }
+		}
+	}
+}

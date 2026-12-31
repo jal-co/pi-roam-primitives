@@ -11,8 +11,8 @@ import {
 	useMe,
 	useMessages,
 } from "@earendil-works/pi-roam/v1/web";
-import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { PluginsApp, Theme } from "@earendil-works/pi-roam/v1/web/chrome";
+import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type DrawnText, measureParts, measureTokens, needed, PAIRS } from "./contrast.ts";
 import styles from "./gallery.module.css";
@@ -89,19 +89,25 @@ export function Gallery({ focus }: AppProps) {
 					<ErrorLine text={change.error} />
 				</header>
 				<div className={styles.parts} ref={parts}>
-					{SECTIONS.map(([name, Section]) => (
-						<section aria-labelledby={`gallery-${name}`} key={name}>
-							<h2 id={`gallery-${name}`}>{t(name)}</h2>
-							<div className={styles.grid}>
-								<Section />
-							</div>
-						</section>
-					))}
+					<GalleryParts />
 				</div>
 				<Contrast parts={parts} />
 			</div>
 		</main>
 	);
+}
+
+/** Every part. The demo on the web shows this too (`site/`). */
+export function GalleryParts() {
+	const { t } = useMessages(messages);
+	return SECTIONS.map(([name, Section]) => (
+		<section aria-labelledby={`gallery-${name}`} key={name}>
+			<h2 id={`gallery-${name}`}>{t(name)}</h2>
+			<div className={styles.grid}>
+				<Section />
+			</div>
+		</section>
+	));
 }
 
 type Measured = { readonly tokens: readonly number[]; readonly drawn: readonly DrawnText[] };
@@ -148,7 +154,10 @@ function Contrast({ parts }: { readonly parts: { readonly current: HTMLDivElemen
 								name={`${ink} / ${ground}`}
 								needs={needed(ink)}
 								ratio={measured.tokens[at] ?? 0}
-								sample={{ background: `var(--semantic-color-${ground})`, color: `var(--semantic-color-${ink})` }}
+								sample={{
+									background: `var(--semantic-color-${ground})`,
+									color: `var(--semantic-color-${ink})`,
+								}}
 							/>
 						))}
 					</ul>
@@ -160,6 +169,7 @@ function Contrast({ parts }: { readonly parts: { readonly current: HTMLDivElemen
 					</p>
 					<ul data-gallery-low={low.length}>
 						{low.map(({ part, words, ratio }, at) => (
+							// biome-ignore lint/suspicious/noArrayIndexKey: two texts of one part can say the same
 							<Row key={`${part} ${words} ${at}`} name={`${part}: ${words}`} needs={4.5} ratio={ratio} />
 						))}
 					</ul>

@@ -1,5 +1,6 @@
 // The gallery in a real Pi: it opens from its address, shows every name a theme can select, follows light and dark, and fits
-// a phone. Needs CHROMIUM_BIN and PI_ROAM_BROWSER_TESTS=1; with GALLERY_SHOTS=<folder> it also takes pictures.
+// a phone. Needs CHROMIUM_BIN and PI_ROAM_BROWSER_TESTS=1; with GALLERY_SHOTS=<folder> it also takes pictures,
+// in the theme whose folder is GALLERY_THEME.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,7 +13,7 @@ import { BROWSER_SKIP, DESKTOP, openPage, owner, PHONE } from "@earendil-works/p
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const SHOTS = process.env.GALLERY_SHOTS;
-const THEMED = process.env.GALLERY_PLAIN === undefined;
+const THEME = process.env.GALLERY_THEME;
 
 const names = new Set(
 	["primitives.css", "fields.css", "display.css", "cards.css"].flatMap((file) =>
@@ -21,7 +22,7 @@ const names = new Set(
 );
 
 it("shows every part, its names and its contrast", { skip: BROWSER_SKIP }, async () => {
-	const plugins = [at("../"), ...(THEMED ? [at("../../pierre-theme/")] : [])];
+	const plugins = [at("../"), ...(THEME === undefined ? [] : [THEME])];
 	const page = await openPage({ plugins, as: owner, viewport: DESKTOP, colorScheme: "dark" }, context);
 	const { browser } = page;
 	const measured = "document.querySelector('[data-gallery-low]') !== null";

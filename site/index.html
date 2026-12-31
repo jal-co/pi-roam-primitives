@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="color-scheme" content="light dark" />
+		<title>Primitives for Pi Roam</title>
+		<meta name="description" content="Buttons, dialogs, menus and the other parts of a Pi Roam plugin. A theme restyles them in every plugin at once. Try three themes on the real parts." />
+		<meta property="og:title" content="Primitives for Pi Roam" />
+		<meta property="og:description" content="Draw a plugin once. A theme restyles its parts in every plugin at once." />
+		<meta property="og:url" content="https://jal-co.github.io/pi-roam-primitives/" />
+		<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='7' height='7' rx='2' fill='%23128aff'/%3E%3Ccircle cx='12.5' cy='3.5' r='3.5' fill='%23128aff'/%3E%3Crect y='9' width='16' height='7' rx='3.5' fill='%23128aff'/%3E%3C/svg%3E" />
+		<link rel="stylesheet" href="app.css" />
+		<link rel="stylesheet" href="themes/pierre.css" data-sheet="pierre" />
+		<link rel="stylesheet" href="themes/moss.css" data-sheet="moss" />
+		<script>
+			// Before the first paint, so that the page never shows another theme first.
+			(() => {
+				const read = (key) => {
+					try {
+						return localStorage.getItem(key);
+					} catch {
+						return null;
+					}
+				};
+				const asked = new URLSearchParams(location.search).get("theme") ?? read("theme");
+				const theme = ["plain", "pierre", "moss"].includes(asked) ? asked : "pierre";
+				const scheme = read("scheme") ?? (theme === "pierre" ? "dark" : "system");
+				const page = document.documentElement;
+				page.dataset.theme = theme;
+				if (scheme === "light" || scheme === "dark") page.dataset.colorScheme = scheme;
+				for (const sheet of document.querySelectorAll("[data-sheet]")) sheet.disabled = sheet.dataset.sheet !== theme;
+			})();
+		</script>
+	</head>
+	<body>
+		<div id="page"></div>
+		<noscript>This page shows working parts, which need JavaScript. <a href="https://github.com/jal-co/pi-roam-primitives">Read about them on GitHub.</a></noscript>
+		<script type="module" src="app.js"></script>
+	</body>
+</html>

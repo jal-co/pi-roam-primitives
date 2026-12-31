@@ -34,7 +34,11 @@ export function MenuContent({
 export function MenuSubContent({ style, ...props }: ComponentProps<typeof Menu.SubContent>) {
 	return (
 		<DropdownMenu.Portal>
-			<DropdownMenu.SubContent {...props} data-primitive="menu-sub-content" style={measures("dropdown-menu", style)} />
+			<DropdownMenu.SubContent
+				{...props}
+				data-primitive="menu-sub-content"
+				style={measures("dropdown-menu", style)}
+			/>
 		</DropdownMenu.Portal>
 	);
 }

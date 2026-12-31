@@ -7,10 +7,17 @@
 - A gallery of every part in the theme you have on, with the name a theme finds it by and its contrast. Cmd+K, **Open the
   Primitives gallery**.
 - A guide to writing a theme, for people and agents.
+- [A page on the web](https://jal-co.github.io/pi-roam-primitives/) with every part, in three themes.
+
+### Changed
+
+- It has a repository of its own, out of [pi-roam-stuff](https://github.com/jal-co/pi-roam-stuff). Install it from
+  `git:github.com/jal-co/pi-roam-primitives` in place of the folder there.
 
 ### Fixed
 
 - A dialog without a header keeps the space above its first line under any theme.
+- A choice with its label around it, as in a question from an agent, has its name for a screen reader.
 
 ## [0.1.0]
 

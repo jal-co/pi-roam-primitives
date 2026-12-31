@@ -151,12 +151,12 @@
 	}
 
 	:is(
-		[data-primitive="input"],
-		[data-primitive="textarea"],
-		[data-primitive="select"],
-		[data-primitive="checkbox"],
-		[data-primitive="radio"]
-	)[aria-invalid="true"],
+			[data-primitive="input"],
+			[data-primitive="textarea"],
+			[data-primitive="select"],
+			[data-primitive="checkbox"],
+			[data-primitive="radio"]
+		)[aria-invalid="true"],
 	[data-primitive="input-group"]:has(> [aria-invalid="true"]) {
 		border-color: var(--semantic-color-border-negative);
 	}

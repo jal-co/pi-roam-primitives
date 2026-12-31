@@ -1,7 +1,22 @@
 # Primitives
 
-The parts a plugin's interface is made of, behaving right inside Pi Roam. A plugin says what is in them, and the person's
+**[See them, in three themes](https://jal-co.github.io/pi-roam-primitives/)**
+
+The parts a [Pi Roam](https://pi.dev/roam) plugin's interface is made of, behaving right inside Pi Roam. A plugin says what is in them, and the person's
 theme says how they look. Without a theme for them they look like Pi Roam.
+
+## Install
+
+You need Pi Roam 1.10 or later.
+
+```sh
+pi-roam plugin install git:github.com/jal-co/pi-roam-primitives
+pi-roam plugin update git:github.com/jal-co/pi-roam-primitives    # later, for what is new
+```
+
+Install it before the plugins that draw with it: they don't load without it.
+
+## The parts
 
 | Parts                                                                                | What they take care of                                                                                             |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
@@ -17,7 +32,8 @@ theme says how they look. Without a theme for them they look like Pi Roam.
 | `Badge`, `Alert`, `ErrorLine`, `Empty`, `Loading`, `Spinner`, `Skeleton`, `Progress` | What state something is in, read out where it matters                                                              |
 | `Separator`, `Kbd`                                                                   | A line, and a key                                                                                                  |
 
-Every plugin of this repository draws with it, and [Pierre Dark](../pierre-theme) is a theme for it.
+The plugins of [pi-roam-stuff](https://github.com/jal-co/pi-roam-stuff) draw with it, and its
+[Pierre Dark](https://github.com/jal-co/pi-roam-stuff/tree/main/plugins/pierre-theme) is a theme for it.
 
 **The gallery** shows them all in the theme you have on, with the name of each and how well its colours read: Cmd+K, **Open the
 Primitives gallery**.
@@ -25,7 +41,12 @@ Primitives gallery**.
 ## In a plugin
 
 1. Copy [`primitives.web.ts`](primitives.web.ts) into your plugin and add `jalco.primitives` to `requires` in its
-   `plugin.json`. In this repository, add the plugin to that file's line in `shared/copy.mjs` instead of copying it by hand.
+   `plugin.json`:
+
+   ```sh
+   curl -O https://raw.githubusercontent.com/jal-co/pi-roam-primitives/main/primitives.web.ts
+   ```
+
 2. Draw with it. A `className` is for your layout, such as a width. Leave colours, corners and type to the theme.
 
 ```tsx
@@ -71,8 +92,8 @@ Every part has its name in `data-primitive`. `primitives.web.ts` lists the names
 ```
 
 A theme that only changes Pi Roam's `--semantic-*` tokens needs none of this: the plain look is made of them.
-[`primitives.css`](primitives.css), [`fields.css`](fields.css), [`cards.css`](cards.css) and [`display.css`](display.css) are that look, and [`../pierre-theme/primitives.ts`](../pierre-theme/primitives.ts) a whole
-other one.
+[`primitives.css`](primitives.css), [`fields.css`](fields.css), [`cards.css`](cards.css) and [`display.css`](display.css) are that look, and [Pierre Dark's
+`primitives.ts`](https://github.com/jal-co/pi-roam-stuff/blob/main/plugins/pierre-theme/primitives.ts) a whole other one.
 
 ## Changes
 
@@ -82,6 +103,11 @@ author updates it.
 
 While this plugin is off or missing, its parts draw nothing.
 
+## For agents
+
+[`skills/pi-roam-primitives`](skills/pi-roam-primitives/SKILL.md) has an agent pick the right part, draw with it and style it from a theme.
+
 ## Under it
 
-[Radix Primitives](https://www.radix-ui.com/primitives) and [cmdk](https://cmdk.paco.me) (both MIT), bundled in `radix.js`. `npm run build` in `ui/` makes it.
+[Radix Primitives](https://www.radix-ui.com/primitives) and [cmdk](https://cmdk.paco.me) (both MIT), bundled in `radix.js`.
+`npm run radix` in `site/` makes it. [`CREDITS.md`](CREDITS.md) has the rest.

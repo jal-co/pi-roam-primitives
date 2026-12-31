@@ -2,11 +2,11 @@
 
 @layer primitives.base {
 	:is(
-		[data-primitive="collapsible-trigger"],
-		[data-primitive="hover-card-trigger"],
-		[data-primitive="popover-trigger"],
-		[data-primitive="tooltip-trigger"]
-	):is(button) {
+			[data-primitive="collapsible-trigger"],
+			[data-primitive="hover-card-trigger"],
+			[data-primitive="popover-trigger"],
+			[data-primitive="tooltip-trigger"]
+		):is(button) {
 		border-radius: var(--semantic-dimension-radius-small);
 		cursor: pointer;
 	}
@@ -500,11 +500,11 @@
 
 	@media (pointer: coarse) {
 		:is(
-			[data-primitive="command-item"],
-			[data-primitive="command-search"],
-			[data-primitive="rail-row"],
-			[data-primitive="rail-label"]
-		) {
+				[data-primitive="command-item"],
+				[data-primitive="command-search"],
+				[data-primitive="rail-row"],
+				[data-primitive="rail-label"]
+			) {
 			min-block-size: 44px;
 		}
 

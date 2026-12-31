@@ -133,9 +133,9 @@
 
 	/* What holds others leaves it to them: twice would be too faint to read. */
 	[data-primitive]:is(:disabled, [data-disabled]:not([data-disabled="false"])):not(
-		[data-primitive="radio-group"],
-		[data-primitive="collapsible"]
-	) {
+			[data-primitive="radio-group"],
+			[data-primitive="collapsible"]
+		) {
 		opacity: var(--semantic-number-opacity-disabled);
 		pointer-events: none;
 	}
@@ -245,12 +245,12 @@
 	}
 
 	:is(
-		[data-primitive="menu-content"],
-		[data-primitive="menu-sub-content"],
-		[data-primitive="popover-content"],
-		[data-primitive="hover-card-content"],
-		[data-primitive="tooltip-content"]
-	)[data-state="closed"] {
+			[data-primitive="menu-content"],
+			[data-primitive="menu-sub-content"],
+			[data-primitive="popover-content"],
+			[data-primitive="hover-card-content"],
+			[data-primitive="tooltip-content"]
+		)[data-state="closed"] {
 		animation: primitives-shrink 100ms ease-in;
 	}
 
@@ -309,11 +309,11 @@
 	}
 
 	:is(
-		[data-primitive="menu-item"],
-		[data-primitive="menu-checkbox-item"],
-		[data-primitive="menu-radio-item"],
-		[data-primitive="menu-sub-trigger"]
-	):is([data-highlighted], [data-state="open"]) {
+			[data-primitive="menu-item"],
+			[data-primitive="menu-checkbox-item"],
+			[data-primitive="menu-radio-item"],
+			[data-primitive="menu-sub-trigger"]
+		):is([data-highlighted], [data-state="open"]) {
 		background: var(--semantic-color-background-fill-secondary-hover);
 	}
 
@@ -423,15 +423,15 @@
 	/* A theme's heights leave these alone, so its parts stay big enough for a finger. */
 	@media (pointer: coarse) {
 		:is(
-			[data-primitive="button"],
-			[data-primitive="dialog-close"],
-			[data-primitive="menu-trigger"],
-			[data-primitive="menu-item"],
-			[data-primitive="menu-checkbox-item"],
-			[data-primitive="menu-radio-item"],
-			[data-primitive="menu-sub-trigger"],
-			[data-primitive="tabs-trigger"]
-		) {
+				[data-primitive="button"],
+				[data-primitive="dialog-close"],
+				[data-primitive="menu-trigger"],
+				[data-primitive="menu-item"],
+				[data-primitive="menu-checkbox-item"],
+				[data-primitive="menu-radio-item"],
+				[data-primitive="menu-sub-trigger"],
+				[data-primitive="tabs-trigger"]
+			) {
 			min-block-size: 44px;
 		}
 

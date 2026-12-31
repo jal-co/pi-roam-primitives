@@ -346,9 +346,9 @@ export function Cards() {
 						<Request.Body>
 							<Radio.Group aria-label="When" onValueChange={setPick} value={pick}>
 								{["tonight", "monday"].map((each) => (
-									<Field.Label key={each}>
+									<Field.Label htmlFor={`gallery-${each}`} key={each}>
 										<Field.Root orientation="horizontal">
-											<Radio.Item value={each} />
+											<Radio.Item id={`gallery-${each}`} value={each} />
 											<span>{each === "tonight" ? "Tonight" : "On Monday"}</span>
 										</Field.Root>
 									</Field.Label>

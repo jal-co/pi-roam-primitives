@@ -49,7 +49,7 @@ const gone = () => waitFor(() => assert.ok(dialog() === null));
 
 it("closes a dialog on Back, stays on the page and returns the focus", async () => {
 	let closed = 0;
-	const page = await drawn(<Rename onClosed={() => (closed += 1)} />);
+	const page = await drawn(<Rename onClosed={() => void closed++} />);
 	const address = location.href;
 	await page.user.click(opener());
 	const shown = await screen.findByRole("dialog", { name: "Rename the map" });

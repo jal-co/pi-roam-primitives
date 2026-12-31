@@ -21,7 +21,7 @@ async function sheetOf(entry, name, loadedFrom) {
 	const theme = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString("base64")}`);
 	const sheet = theme[name];
 	if (sheet === undefined) throw new Error(`${loadedFrom} has no ${name}`);
-	return typeof sheet === "function" ? sheet() : sheet;
+	return sheet instanceof Function ? sheet() : sheet;
 }
 
 rmSync(at("dist"), { recursive: true, force: true });

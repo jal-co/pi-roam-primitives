@@ -1,9 +1,12 @@
 # Primitives
 
-**[See them, in three themes](https://jal-co.github.io/pi-roam-primitives/)**
+Buttons, dialogs, menus, form fields and lists for [Pi Roam](https://pi.dev/roam) plugins. A theme can restyle them in every
+plugin that uses them.
 
-The parts a [Pi Roam](https://pi.dev/roam) plugin's interface is made of, behaving right inside Pi Roam. A plugin says what is in them, and the person's
-theme says how they look. Without a theme for them they look like Pi Roam.
+I have about twenty plugins, and each used to carry its own copy of the same buttons. A theme couldn't reach any of them. Now
+they all use this one.
+
+[Try the parts in three themes](https://jal-co.github.io/pi-roam-primitives/)
 
 ![The gallery of parts, with buttons and fields](screenshot.webp)
 
@@ -13,34 +16,34 @@ You need Pi Roam 1.10 or later.
 
 ```sh
 pi-roam plugin install git:github.com/jal-co/pi-roam-primitives
-pi-roam plugin update git:github.com/jal-co/pi-roam-primitives    # later, for what is new
+pi-roam plugin update git:github.com/jal-co/pi-roam-primitives    # to update
 ```
 
-Install it before the plugins that draw with it: they don't load without it.
+Install it before any plugin that needs it. Those plugins won't load without it.
 
 ## The parts
 
-| Parts                                                                                | What they take care of                                                                                             |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `Button`                                                                             | Six variants, three sizes, and 44 px by touch                                                                      |
-| `Field`, `Input`, `Textarea`, `InputGroup`, `Checkbox`, `Switch`, `Radio`, `Select`  | A `Field` ties its label, description and error to its control. No `id` to write. Fields don't make iOS zoom       |
-| `Dialog`                                                                             | Back closes it and keeps the page. Tab stays inside. The focus returns to what opened it, a menu's button included |
-| `Menu`, `Popover`                                                                    | Back closes them, also when the plugin holds them open. Their keys don't reach the page                            |
-| `Tooltip`, `HoverCard`                                                               | A word or a closer look on hover and focus. Touch never shows them                                                 |
-| `Tabs`, `Collapsible`, `Command`                                                     | Arrows and typing move through them                                                                                |
-| `Card`, `Steps`                                                                      | A box around what belongs together, and what is done, under way and still to do                                     |
-| `Request`                                                                            | What an agent asks: in the chat, or standing on the message box. What it is about scrolls when it is long           |
-| `Item`, `Rail`                                                                       | Rows of a list, and rows of Pi Roam's sidebar                                                                      |
-| `Badge`, `Alert`, `ErrorLine`, `Empty`, `Loading`, `Spinner`, `Skeleton`, `Progress` | What state something is in, read out where it matters                                                              |
-| `Separator`, `Kbd`                                                                   | A line, and a key                                                                                                  |
+| Part | What you get |
+| --- | --- |
+| `Button` | Six variants and three sizes. At least 44 px tall on a touch screen |
+| `Field`, `Input`, `Textarea`, `InputGroup`, `Checkbox`, `Switch`, `Radio`, `Select` | `Field` connects the label, description and error to the control, so you don't write any `id`s. iOS doesn't zoom in when you tap a field |
+| `Dialog` | Back closes it without leaving the page. Tab stays inside, and focus goes back to the button that opened it |
+| `Menu`, `Popover` | Back closes them. Keys you press in them don't trigger the page's shortcuts |
+| `Tooltip`, `HoverCard` | They open on hover and on keyboard focus. They never open on touch, so don't put anything there that people need |
+| `Tabs`, `Collapsible`, `Command` | Arrow keys move between tabs. `Command` is a searchable list |
+| `Card`, `Steps` | A box, and a list of steps that are done, in progress or waiting |
+| `Request` | A question from an agent, in the chat or docked on the message box. Long content scrolls |
+| `Item`, `Rail` | List rows, and rows for Pi Roam's sidebar |
+| `Badge`, `Alert`, `ErrorLine`, `Empty`, `Loading`, `Spinner`, `Skeleton`, `Progress` | Status and loading. Screen readers announce loading |
+| `Separator`, `Kbd` | A line, and a keyboard key |
 
-The plugins of [pi-roam-stuff](https://github.com/jal-co/pi-roam-stuff) draw with it, and its
-[Pierre Dark](https://github.com/jal-co/pi-roam-stuff/tree/main/plugins/pierre-theme) is a theme for it.
+Press Cmd+K in Pi Roam and pick **Open the Primitives gallery** to see all of them in your own theme. The gallery also measures
+the contrast of every text on the page and lists what is too faint.
 
-**The gallery** shows them all in the theme you have on, with the name of each and how well its colours read: Cmd+K, **Open the
-Primitives gallery**.
+My plugins in [pi-roam-stuff](https://github.com/jal-co/pi-roam-stuff) use these parts, and
+[Pierre Dark](https://github.com/jal-co/pi-roam-stuff/tree/main/plugins/pierre-theme) is a theme that styles all of them.
 
-## In a plugin
+## Use it in a plugin
 
 1. Copy [`primitives.web.ts`](primitives.web.ts) into your plugin and add `jalco.primitives` to `requires` in its
    `plugin.json`:
@@ -49,7 +52,8 @@ Primitives gallery**.
    curl -O https://raw.githubusercontent.com/jal-co/pi-roam-primitives/main/primitives.web.ts
    ```
 
-2. Draw with it. A `className` is for your layout, such as a width. Leave colours, corners and type to the theme.
+2. Import the parts. Use `className` for layout only, such as a width. If you set a colour or a corner there, no theme can
+   change it.
 
 ```tsx
 import { Button, Dialog } from "./primitives.web.ts";
@@ -74,14 +78,12 @@ export function Rename({ onClose, onSave }: { readonly onClose: () => void; read
 }
 ```
 
-What floats is drawn at the end of the page, outside your own elements. Styles that reach only your part of the page need
-their mark on it: `<Dialog.Content data-ui="yours">`.
+Dialogs, menus and popovers render at the end of the page, outside your own elements. If your styles only apply inside
+`[data-ui="yours"]`, put that attribute on the content too: `<Dialog.Content data-ui="yours">`.
 
-## In a theme
+## Style it in a theme
 
-[Writing a theme](docs/themes.md) is the whole guide, with a theme to copy. In short:
-
-Every part has its name in `data-primitive`. `primitives.web.ts` lists the names, and the attributes and variables they carry.
+Every part has a name in `data-primitive`. Select by that name, inside the `primitives.theme` layer:
 
 ```css
 @layer primitives.base, primitives.theme;
@@ -93,23 +95,26 @@ Every part has its name in `data-primitive`. `primitives.web.ts` lists the names
 }
 ```
 
-A theme that only changes Pi Roam's `--semantic-*` tokens needs none of this: the plain look is made of them.
-[`primitives.css`](primitives.css), [`fields.css`](fields.css), [`cards.css`](cards.css) and [`display.css`](display.css) are that look, and [Pierre Dark's
-`primitives.ts`](https://github.com/jal-co/pi-roam-stuff/blob/main/plugins/pierre-theme/primitives.ts) a whole other one.
+Without a theme the parts use Pi Roam's own `--semantic-*` tokens. If your theme only changes those tokens, you don't need any
+of this.
 
-## Changes
+[Writing a theme](docs/themes.md) has a small theme to copy, plus light and dark, contrast and phones. If you want to restyle
+everything, start from
+[Pierre Dark's `primitives.ts`](https://github.com/jal-co/pi-roam-stuff/blob/main/plugins/pierre-theme/primitives.ts).
 
-The names in `primitives.web.ts` are the promise, to plugins and to themes. A prop may be added at any time. A part that changes its meaning gets a new
-name (`dialog-root-2`), and the old one stays until no plugin uses it, because a plugin keeps its copy of the file until its
-author updates it.
+## What won't break
 
-While this plugin is off or missing, its parts draw nothing.
+Plugins keep their own copy of `primitives.web.ts`, and themes select by the names in it. So I don't rename parts or change
+what they mean. If a part has to work differently, it gets a new name and the old one stays until nothing uses it.
 
-## For agents
+If Primitives is off or missing, the parts render nothing.
 
-[`skills/pi-roam-primitives`](skills/pi-roam-primitives/SKILL.md) has an agent pick the right part, draw with it and style it from a theme.
+## Agents
 
-## Under it
+[`skills/pi-roam-primitives`](skills/pi-roam-primitives/SKILL.md) tells an agent which part to use, how to use it and how to
+style it.
 
-[Radix Primitives](https://www.radix-ui.com/primitives) and [cmdk](https://cmdk.paco.me) (both MIT), bundled in `radix.js`.
-`npm run radix` in `site/` makes it. [`CREDITS.md`](CREDITS.md) has the rest.
+## Built on
+
+[Radix Primitives](https://www.radix-ui.com/primitives) and [cmdk](https://cmdk.paco.me), both MIT, bundled in `radix.js`. Run
+`npm run radix` in `site/` to rebuild it. [`CREDITS.md`](CREDITS.md) lists everything else.

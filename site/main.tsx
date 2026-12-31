@@ -231,10 +231,10 @@ function Demo() {
 			<main>
 				<div className="hero">
 					<div className="words">
-						<h1>Draw a plugin once. Every theme fits.</h1>
+						<h1>UI parts for Pi&nbsp;Roam plugins</h1>
 						<p>
-							The buttons, dialogs, menus and lists of a <a href="https://pi.dev/roam">Pi Roam</a> plugin, with
-							keyboard, focus and touch taken care of. A theme decides how they look, in every plugin at once.
+							Buttons, dialogs, menus, form fields and lists for <a href="https://pi.dev/roam">Pi Roam</a>. A
+							theme can restyle them in every plugin that uses them. Pick one below and this whole page changes.
 						</p>
 						<Install />
 					</div>
@@ -243,13 +243,13 @@ function Demo() {
 				<div className="body" id="parts">
 					<Scene />
 					<section aria-labelledby="how" className="how">
-						<h2 id="how">How they meet</h2>
+						<h2 id="how">How it works</h2>
 						<figure>
-							<figcaption>A plugin says what is there.</figcaption>
+							<figcaption>Your plugin imports a part.</figcaption>
 							<pre>{PLUGIN}</pre>
 						</figure>
 						<figure>
-							<figcaption>A theme says how it looks, by the part's name.</figcaption>
+							<figcaption>A theme styles that part by its name.</figcaption>
 							<pre>{STYLED}</pre>
 						</figure>
 					</section>
@@ -261,7 +261,8 @@ function Demo() {
 			<footer>
 				<p>
 					MIT. Built on <a href="https://www.radix-ui.com/primitives">Radix Primitives</a> and{" "}
-					<a href="https://cmdk.paco.me">cmdk</a>. In Pi Roam, Plain has Pi's own typefaces, which this page can't.
+					<a href="https://cmdk.paco.me">cmdk</a>. Plain and Moss use Pi's own fonts inside Pi Roam. I can't ship
+					those, so here they fall back to Georgia.
 				</p>
 			</footer>
 		</>

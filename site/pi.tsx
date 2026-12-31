@@ -1,9 +1,11 @@
 // What this plugin asks of Pi Roam, for a page without one: a place to register its parts, and to open what floats. Each name
 // here is one of `@earendil-works/pi-roam/v1…`; `build.mjs` puts this file in its place.
-import { type ComponentType, createElement, useCallback, useMemo, useState } from "react";
+import { type ComponentType, createElement, type ReactNode, useCallback, useMemo, useState } from "react";
 
-type Part = ComponentType<Record<string, unknown>>;
-type Host = { readonly contribute: (registry: unknown, values: unknown) => void };
+type Part = ComponentType<Record<string, ReactNode>>;
+type Drawn = { readonly named: Part; readonly drawn: Part };
+type Words = Record<string, string | ((...given: readonly number[]) => string)>;
+type Host = { readonly contribute: (registry: string, values: readonly Drawn[]) => void };
 
 const parts = new Map<Part, Part>();
 
@@ -19,10 +21,10 @@ export function plugin(name: string) {
 			Named.displayName = `${name}.${own}`;
 			return Named;
 		},
-		messages: <Words extends object>({ en }: { readonly en: Words }) => ({
+		messages: ({ en }: { readonly en: Words }) => ({
 			en,
 			translations: en,
-			message: (key: keyof Words) => en[key],
+			message: (key: string) => en[key],
 		}),
 	};
 }
@@ -36,7 +38,7 @@ export function defineFacet(facet: (host: undefined, self: Host) => void) {
 	facet(undefined, {
 		contribute(registry, values) {
 			if (registry !== Components) return;
-			for (const { named, drawn } of values as readonly ReturnType<typeof componentOf>[]) parts.set(named, drawn);
+			for (const { named, drawn } of values) parts.set(named, drawn);
 		},
 	});
 	return facet;
@@ -45,10 +47,10 @@ export const appView = () => {};
 export const command = () => {};
 export const pageHold = () => {};
 
-export const useMessages = <Words extends object>(messages: { readonly en: Words }) => ({
-	t: (key: keyof Words, ...given: readonly unknown[]) => {
+export const useMessages = (messages: { readonly en: Words }) => ({
+	t: (key: string, ...given: readonly number[]) => {
 		const words = messages.en[key];
-		return typeof words === "function" ? words(...given) : words;
+		return words instanceof Function ? words(...given) : words;
 	},
 });
 

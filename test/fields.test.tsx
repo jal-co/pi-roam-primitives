@@ -191,7 +191,8 @@ it("lets a plugin place the focus as a popover opens and closes", async () => {
 					}}
 					onOpenAutoFocus={(event) => {
 						event.preventDefault();
-						(event.currentTarget as HTMLElement).focus();
+						assert.ok(event.currentTarget instanceof HTMLElement);
+						event.currentTarget.focus();
 					}}
 				>
 					<Input aria-label="Name" />

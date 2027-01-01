@@ -1,7 +1,8 @@
 import type { ComponentProps } from "react";
+import { Command, Progress } from "./base-ui.js";
 import { Check, Glass } from "./icons.tsx";
+import { drawn, Slot } from "./named.tsx";
 import type * as parts from "./primitives.web.ts";
-import { Command, Progress, Slot } from "./radix.js";
 
 export function BadgePart({
 	tone = "neutral",
@@ -9,12 +10,12 @@ export function BadgePart({
 	asChild = false,
 	...props
 }: ComponentProps<typeof parts.Badge>) {
-	const Element = asChild ? Slot.Root : "span";
+	const Element = asChild ? Slot : "span";
 	return <Element {...props} data-primitive="badge" data-tone={tone} data-variant={variant} />;
 }
 
 export function AlertRoot({ tone = "neutral", asChild = false, ...props }: ComponentProps<typeof parts.Alert.Root>) {
-	const Element = asChild ? Slot.Root : "div";
+	const Element = asChild ? Slot : "div";
 	return <Element role={tone === "danger" ? "alert" : "status"} {...props} data-primitive="alert" data-tone={tone} />;
 }
 
@@ -32,7 +33,7 @@ export function ItemRoot({
 	asChild = false,
 	...props
 }: ComponentProps<typeof parts.Item.Root>) {
-	const Element = asChild ? Slot.Root : "div";
+	const Element = asChild ? Slot : "div";
 	return <Element {...props} data-primitive="item" data-size={size} data-variant={variant} />;
 }
 
@@ -43,7 +44,7 @@ export function RailRow({
 	...props
 }: ComponentProps<typeof parts.Rail.Row>) {
 	const shared = { ...props, "data-active": active ? "" : undefined, "data-primitive": "rail-row", "data-size": size };
-	return asChild ? <Slot.Root {...shared} /> : <button type="button" {...shared} />;
+	return asChild ? <Slot {...shared} /> : <button type="button" {...shared} />;
 }
 
 export function LoadingPart({ children, ...props }: ComponentProps<typeof parts.Loading>) {
@@ -77,8 +78,8 @@ export function SpinnerPart(props: ComponentProps<"svg">) {
 export function ProgressPart({ value, tone = "neutral", ...props }: ComponentProps<typeof parts.Progress>) {
 	const done = Math.min(100, Math.max(0, value));
 	return (
-		<Progress.Root {...props} data-primitive="progress" data-tone={tone} value={done}>
-			<Progress.Indicator data-primitive="progress-indicator" style={{ inlineSize: `${done}%` }} />
+		<Progress.Root {...props} data-tone={tone} render={drawn("progress", "div")} value={done}>
+			<div data-primitive="progress-indicator" style={{ inlineSize: `${done}%` }} />
 		</Progress.Root>
 	);
 }

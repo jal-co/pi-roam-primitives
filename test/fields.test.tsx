@@ -177,6 +177,34 @@ it("closes a popover its plugin holds open on Back and on Escape, and returns th
 	}
 });
 
+it("lets a plugin place the focus as a popover opens and closes", async () => {
+	const page = await drawn(
+		<>
+			<input aria-label="Message" />
+			<Popover.Root>
+				<Popover.Trigger>Details</Popover.Trigger>
+				<Popover.Content
+					aria-label="Details"
+					onCloseAutoFocus={(event) => {
+						event.preventDefault();
+						screen.getByRole("textbox", { name: "Message" }).focus();
+					}}
+					onOpenAutoFocus={(event) => {
+						event.preventDefault();
+						(event.currentTarget as HTMLElement).focus();
+					}}
+				>
+					<Input aria-label="Name" />
+				</Popover.Content>
+			</Popover.Root>
+		</>,
+	);
+	await page.user.click(screen.getByRole("button", { name: "Details" }));
+	await focused(await screen.findByRole("dialog", { name: "Details" }));
+	await page.user.keyboard("{Escape}");
+	await focused(screen.getByRole("textbox", { name: "Message" }));
+});
+
 it("describes a button by its tooltip on focus, alone or in a group", async () => {
 	const tip = (name: string) => (
 		<Tooltip.Root>

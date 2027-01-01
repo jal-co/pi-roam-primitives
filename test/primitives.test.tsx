@@ -32,7 +32,7 @@ function Rename({ busy = false, onClosed }: { readonly busy?: boolean; readonly 
 					<Dialog.Content>
 						<Dialog.Title>Rename the map</Dialog.Title>
 						<Dialog.Description>Everyone sees the new name.</Dialog.Description>
-						<input aria-label="Name" />
+						<input aria-label="Name" defaultValue="Map" />
 						<Dialog.Close>Cancel</Dialog.Close>
 					</Dialog.Content>
 				</Dialog.Root>
@@ -94,14 +94,25 @@ it("keeps a busy dialog open on Escape and lets Back close it", async () => {
 	await gone();
 });
 
+it("selects what is in a dialog's first field, so that typing replaces it", async () => {
+	const page = await drawn(<Rename />);
+	await page.user.click(opener());
+	const name = await screen.findByRole<HTMLInputElement>("textbox", { name: "Name" });
+	await focused(name);
+	await waitFor(() => assert.deepEqual([name.selectionStart, name.selectionEnd], [0, 3]));
+});
+
 it("keeps Tab inside a dialog", async () => {
 	const page = await drawn(<Rename />);
 	await page.user.click(opener());
 	const shown = await screen.findByRole("dialog");
 	await focused(screen.getByRole("textbox", { name: "Name" }));
-	for (let presses = 0; presses < 4; presses += 1) {
+	for (const next of ["Cancel", "Name", "Cancel", "Name"]) {
 		await page.user.tab();
-		assert.ok(shown.contains(document.activeElement));
+		await waitFor(() => {
+			const now = document.activeElement;
+			assert.ok(shown.contains(now) && [now?.textContent, now?.ariaLabel].includes(next), now?.outerHTML);
+		});
 	}
 });
 
@@ -132,8 +143,12 @@ it("runs a menu by keyboard and returns the focus", async () => {
 	await page.user.keyboard("o");
 	await focused(screen.getByRole("menuitemradio", { name: "Oldest", checked: false }));
 	await page.user.keyboard("{ArrowDown}");
+	await focused(screen.getByRole("menuitem", { name: "Unavailable" }));
+	await page.user.keyboard("{Enter}");
+	assert.ok(screen.getByRole("menu"), "a disabled item is read out, and does nothing");
+	await page.user.keyboard("{ArrowDown}");
 	await focused(screen.getByRole("menuitem", { name: "Rename it" }));
-	await page.user.keyboard("{ArrowUp}");
+	await page.user.keyboard("{ArrowUp}{ArrowUp}");
 	await focused(screen.getByRole("menuitemradio", { name: "Oldest" }));
 	await page.user.keyboard("{Enter}");
 	await waitFor(() => assert.ok(screen.queryByRole("menu") === null));
@@ -178,6 +193,31 @@ it("opens a dialog from a menu's item, and returns the focus to the menu's butto
 	await focused(trigger);
 });
 
+it("closes what is on top first: a menu in a dialog, by Escape and by a press beside it", async () => {
+	// Out of the middle, where the press beside them lands.
+	theme('[data-primitive="dialog-content"] { inset-block-start: 15%; }');
+	let closed = 0;
+	const page = await drawn(
+		<Dialog.Root onClose={() => void closed++}>
+			<Dialog.Content>
+				<Dialog.Title>Rename the map</Dialog.Title>
+				<Sorts onPick={() => assert.fail("a press beside it picks nothing")} />
+			</Dialog.Content>
+		</Dialog.Root>,
+	);
+	const beside = () => document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+	for (const leave of [() => page.user.keyboard("{Escape}"), () => page.user.click(beside()!)]) {
+		await page.user.click(await screen.findByRole("button", { name: "Sort" }));
+		const menu = await screen.findByRole("menu");
+		await waitFor(() => assert.ok(menu.getBoundingClientRect().top > 100 && !menu.contains(beside())));
+		await leave();
+		await waitFor(() => assert.ok(screen.queryByRole("menu") === null));
+		await focused(screen.getByRole("button", { name: "Sort" }));
+		assert.ok(dialog());
+		assert.equal(closed, 0);
+	}
+});
+
 function Views() {
 	const [value, setValue] = useState("map");
 	return (
@@ -195,9 +235,12 @@ function Views() {
 	);
 }
 
-it("moves through tabs with the arrows, past a disabled one", async () => {
+it("opens tabs with the arrows, and leaves a disabled one closed", async () => {
 	const page = await drawn(<Views />);
 	await page.user.click(screen.getByRole("tab", { name: "Map", selected: true }));
+	await page.user.keyboard("{ArrowRight}");
+	await focused(screen.getByRole("tab", { name: "Off", selected: false }));
+	assert.equal(screen.getByRole("tabpanel", { name: "Map" }).textContent, "The map");
 	await page.user.keyboard("{ArrowRight}");
 	await focused(await screen.findByRole("tab", { name: "List", selected: true }));
 	assert.equal(screen.getByRole("tabpanel", { name: "List" }).textContent, "The list");

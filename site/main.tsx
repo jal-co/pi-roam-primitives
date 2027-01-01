@@ -260,9 +260,9 @@ function Demo() {
 			</main>
 			<footer>
 				<p>
-					MIT. Built on <a href="https://www.radix-ui.com/primitives">Radix Primitives</a> and{" "}
-					<a href="https://cmdk.paco.me">cmdk</a>. Plain and Moss use Pi's own fonts inside Pi Roam. I can't ship
-					those, so here they fall back to Helvetica or Arial.
+					MIT. Built on <a href="https://base-ui.com">Base UI</a> and <a href="https://cmdk.paco.me">cmdk</a>.
+					Plain and Moss use Pi's own fonts inside Pi Roam. I can't ship those, so here they fall back to Helvetica
+					or Arial.
 				</p>
 			</footer>
 		</>

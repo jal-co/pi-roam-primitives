@@ -1,8 +1,8 @@
 import type { ComponentProps } from "react";
 import { SpinnerPart } from "./display.tsx";
 import { Check, Here, Waits } from "./icons.tsx";
+import { Slot } from "./named.tsx";
 import type * as parts from "./primitives.web.ts";
-import { Slot } from "./radix.js";
 
 export function CardRoot({
 	variant = "fill",
@@ -11,7 +11,7 @@ export function CardRoot({
 	asChild = false,
 	...props
 }: ComponentProps<typeof parts.Card.Root>) {
-	const Element = asChild ? Slot.Root : "div";
+	const Element = asChild ? Slot : "div";
 	return (
 		<Element
 			{...props}
@@ -36,12 +36,12 @@ export function RequestTitle({
 	asChild = false,
 	...props
 }: ComponentProps<typeof parts.Request.Title>) {
-	const Element = asChild ? Slot.Root : "div";
+	const Element = asChild ? Slot : "div";
 	return <Element {...props} data-primitive="request-title" data-size={size} />;
 }
 
 export function RequestQuote({ code = false, asChild = false, ...props }: ComponentProps<typeof parts.Request.Quote>) {
-	const Element = asChild ? Slot.Root : "pre";
+	const Element = asChild ? Slot : "pre";
 	return (
 		<Element role="region" tabIndex={0} {...props} data-code={code ? "" : undefined} data-primitive="request-quote" />
 	);

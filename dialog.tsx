@@ -1,9 +1,11 @@
 import { useSheet } from "@earendil-works/pi-roam/v1/web";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { Dialog } from "./base-ui.js";
 import { ButtonPart } from "./form.tsx";
 import { Cross } from "./icons.tsx";
+import { drawn, opened } from "./named.tsx";
+import { opening } from "./popup.tsx";
 import type { Dialog as DialogParts, DialogRootProps } from "./primitives.web.ts";
-import { Dialog } from "./radix.js";
 
 /** What the focus goes back to: a menu's item is gone with its menu, so the button that opened the menu. */
 function focusedNow(): Element | null {
@@ -23,7 +25,7 @@ export function DialogRoot({ onClose, busy = false, children }: DialogRootProps)
 		};
 	}, [onClose]);
 	useEffect(() => open("dialog", { ended: () => ended.current?.() }), [open]);
-	// Radix gives the focus back to a dialog's own trigger, and this one has none.
+	// Base UI gives the focus back to a dialog's own trigger, and this one has none.
 	useEffect(
 		() => () => {
 			setTimeout(() => {
@@ -41,22 +43,38 @@ export function DialogRoot({ onClose, busy = false, children }: DialogRootProps)
 	);
 }
 
-export function DialogContent({ closeLabel, children, ...props }: ComponentProps<typeof DialogParts.Content>) {
+export function DialogContent({
+	closeLabel,
+	asChild,
+	onOpenAutoFocus,
+	children,
+	...props
+}: ComponentProps<typeof DialogParts.Content>) {
+	const portal = useRef<HTMLDivElement>(null);
+	const content = () => portal.current?.querySelector<HTMLElement>('[data-primitive="dialog-content"]') ?? null;
 	return (
-		<Dialog.Portal>
-			<Dialog.Overlay data-primitive="dialog-overlay" />
-			<Dialog.Content {...props} data-primitive="dialog-content">
+		<Dialog.Portal ref={portal}>
+			{/* Also under a dialog in a dialog, where Base UI leaves the second out. */}
+			<Dialog.Backdrop forceRender render={drawn("dialog-overlay", "div", false, opened)} />
+			<Dialog.Popup
+				{...props}
+				finalFocus={false}
+				initialFocus={opening(content, onOpenAutoFocus)}
+				render={drawn("dialog-content", "div", asChild, opened)}
+			>
 				{children}
 				{closeLabel === undefined ? null : (
 					<span data-primitive="dialog-corner">
-						<Dialog.Close asChild>
-							<ButtonPart aria-label={closeLabel} iconOnly size="small" variant="ghost">
-								<Cross />
-							</ButtonPart>
-						</Dialog.Close>
+						<Dialog.Close
+							render={
+								<ButtonPart aria-label={closeLabel} iconOnly size="small" variant="ghost">
+									<Cross />
+								</ButtonPart>
+							}
+						/>
 					</span>
 				)}
-			</Dialog.Content>
+			</Dialog.Popup>
 		</Dialog.Portal>
 	);
 }

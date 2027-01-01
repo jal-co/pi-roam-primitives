@@ -1,5 +1,6 @@
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { appView, Components, command, componentOf, pageHold } from "@earendil-works/pi-roam/v1/web";
+import { Collapsible, Command, Dialog, Menu, Popover } from "./base-ui.js";
 import { CardRoot, RequestQuote, RequestRoot, RequestTitle, StepMark, StepRow } from "./cards.tsx";
 import { DialogContent, DialogRoot } from "./dialog.tsx";
 import * as show from "./display.tsx";
@@ -9,13 +10,13 @@ import { Gallery, GalleryApp, GalleryCommand, OpenGallery } from "./gallery.tsx"
 import { Glass } from "./icons.tsx";
 import * as menu from "./menu.tsx";
 import { messages } from "./messages.ts";
-import { box, named } from "./named.tsx";
+import { box, named, opened, part as own } from "./named.tsx";
 import * as part from "./primitives.web.ts";
+import * as tabs from "./tabs.tsx";
 import "./primitives.css";
 import "./fields.css";
 import "./display.css";
 import "./cards.css";
-import * as radix from "./radix.js";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Components, [
@@ -41,52 +42,52 @@ export default defineFacet((_host, self) => {
 		componentOf(part.Dialog.Root, DialogRoot),
 		componentOf(part.Dialog.Content, DialogContent),
 		componentOf(part.Dialog.Header, box("dialog-header", "div")),
-		componentOf(part.Dialog.Title, named("dialog-title", radix.Dialog.Title)),
-		componentOf(part.Dialog.Description, named("dialog-description", radix.Dialog.Description)),
+		componentOf(part.Dialog.Title, own("dialog-title", "h2", Dialog.Title)),
+		componentOf(part.Dialog.Description, own("dialog-description", "p", Dialog.Description)),
 		componentOf(part.Dialog.Body, box("dialog-body", "div")),
 		componentOf(part.Dialog.Footer, box("dialog-footer", "div")),
-		componentOf(part.Dialog.Close, named("dialog-close", radix.Dialog.Close)),
+		componentOf(part.Dialog.Close, own("dialog-close", "button", Dialog.Close)),
 
 		componentOf(part.Menu.Root, menu.MenuRoot),
-		componentOf(part.Menu.Trigger, named("menu-trigger", radix.DropdownMenu.Trigger)),
+		componentOf(part.Menu.Trigger, own("menu-trigger", "button", Menu.Trigger, opened)),
 		componentOf(part.Menu.Content, menu.MenuContent),
 		componentOf(part.Menu.Item, menu.MenuItem),
 		componentOf(part.Menu.CheckboxItem, menu.MenuCheckboxItem),
-		componentOf(part.Menu.RadioGroup, named("menu-radio-group", radix.DropdownMenu.RadioGroup)),
+		componentOf(part.Menu.RadioGroup, menu.MenuRadioGroup),
 		componentOf(part.Menu.RadioItem, menu.MenuRadioItem),
-		componentOf(part.Menu.Label, named("menu-label", radix.DropdownMenu.Label)),
-		componentOf(part.Menu.Separator, named("menu-separator", radix.DropdownMenu.Separator)),
+		componentOf(part.Menu.Label, box("menu-label", "div")),
+		componentOf(part.Menu.Separator, box("menu-separator", "div", { role: "separator" })),
 		componentOf(part.Menu.Shortcut, box("menu-shortcut", "span")),
-		componentOf(part.Menu.Sub, radix.DropdownMenu.Sub),
+		componentOf(part.Menu.Sub, menu.MenuSub),
 		componentOf(part.Menu.SubTrigger, menu.MenuSubTrigger),
 		componentOf(part.Menu.SubContent, menu.MenuSubContent),
 
 		componentOf(part.Popover.Root, float.PopoverRoot),
-		componentOf(part.Popover.Trigger, named("popover-trigger", radix.Popover.Trigger)),
-		componentOf(part.Popover.Anchor, named("popover-anchor", radix.Popover.Anchor)),
+		componentOf(part.Popover.Trigger, own("popover-trigger", "button", Popover.Trigger, opened)),
+		componentOf(part.Popover.Anchor, float.PopoverAnchor),
 		componentOf(part.Popover.Content, float.PopoverContent),
 		componentOf(part.Popover.Title, box("popover-title", "div")),
 		componentOf(part.Popover.Description, box("popover-description", "p")),
 		componentOf(part.Tooltip.Root, float.TooltipRoot),
-		componentOf(part.Tooltip.Trigger, named("tooltip-trigger", radix.Tooltip.Trigger)),
+		componentOf(part.Tooltip.Trigger, float.TooltipTrigger),
 		componentOf(part.Tooltip.Content, float.TooltipContent),
 		componentOf(part.Tooltip.Group, float.TooltipGroup),
 		componentOf(part.HoverCard.Root, float.HoverCardRoot),
-		componentOf(part.HoverCard.Trigger, named("hover-card-trigger", radix.HoverCard.Trigger)),
+		componentOf(part.HoverCard.Trigger, float.HoverCardTrigger),
 		componentOf(part.HoverCard.Content, float.HoverCardContent),
 
-		componentOf(part.Tabs.Root, named("tabs", radix.Tabs.Root)),
-		componentOf(part.Tabs.List, named("tabs-list", radix.Tabs.List)),
-		componentOf(part.Tabs.Trigger, named("tabs-trigger", radix.Tabs.Trigger)),
-		componentOf(part.Tabs.Content, named("tabs-content", radix.Tabs.Content)),
-		componentOf(part.Collapsible.Root, named("collapsible", radix.Collapsible.Root)),
-		componentOf(part.Collapsible.Trigger, named("collapsible-trigger", radix.Collapsible.Trigger)),
-		componentOf(part.Collapsible.Content, named("collapsible-content", radix.Collapsible.Content)),
-		componentOf(part.Command.Root, named("command", radix.Command)),
+		componentOf(part.Tabs.Root, tabs.TabsRoot),
+		componentOf(part.Tabs.List, tabs.TabsList),
+		componentOf(part.Tabs.Trigger, tabs.TabsTrigger),
+		componentOf(part.Tabs.Content, tabs.TabsContent),
+		componentOf(part.Collapsible.Root, own("collapsible", "div", Collapsible.Root, opened)),
+		componentOf(part.Collapsible.Trigger, own("collapsible-trigger", "button", Collapsible.Trigger, opened)),
+		componentOf(part.Collapsible.Content, own("collapsible-content", "div", Collapsible.Panel, opened)),
+		componentOf(part.Command.Root, named("command", Command)),
 		componentOf(part.Command.Input, show.CommandInput),
-		componentOf(part.Command.List, named("command-list", radix.Command.List)),
-		componentOf(part.Command.Empty, named("command-empty", radix.Command.Empty)),
-		componentOf(part.Command.Group, named("command-group", radix.Command.Group)),
+		componentOf(part.Command.List, named("command-list", Command.List)),
+		componentOf(part.Command.Empty, named("command-empty", Command.Empty)),
+		componentOf(part.Command.Group, named("command-group", Command.Group)),
 		componentOf(part.Command.Item, show.CommandItem),
 
 		componentOf(part.Item.Group, box("item-group", "div", { role: "list" })),

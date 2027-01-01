@@ -1,5 +1,7 @@
-import { type ComponentProps, createContext, use } from "react";
-import { measures, usePagePopup } from "./popup.ts";
+import { type ComponentProps, createContext, use, useId, useRef } from "react";
+import { Popover, PreviewCard, Tooltip } from "./base-ui.js";
+import { drawn, opened, Slot } from "./named.tsx";
+import { type Change, Floating, PopupRoot, useAnchor, usePagePopup } from "./popup.tsx";
 import type {
 	HoverCard as HoverCardParts,
 	PlacedProps,
@@ -7,74 +9,100 @@ import type {
 	PopupRootProps,
 	Tooltip as TooltipParts,
 } from "./primitives.web.ts";
-import { HoverCard, Popover, Tooltip } from "./radix.js";
 
 export function PopoverRoot({ children, ...state }: PopupRootProps) {
-	return <Popover.Root {...usePagePopup(state)}>{children}</Popover.Root>;
-}
-
-export function PopoverContent({
-	style,
-	sideOffset = 4,
-	collisionPadding = 8,
-	...props
-}: ComponentProps<typeof PopoverParts.Content>) {
+	const { open, onOpenChange } = usePagePopup(state);
+	const why = useRef<string>(undefined);
+	const change = (next: boolean, details: Change) => {
+		why.current = details.reason;
+		onOpenChange(next);
+	};
 	return (
-		<Popover.Portal>
-			<Popover.Content
-				{...props}
-				collisionPadding={collisionPadding}
-				data-primitive="popover-content"
-				sideOffset={sideOffset}
-				style={measures("popover", style)}
-			/>
-		</Popover.Portal>
+		<Popover.Root onOpenChange={change} open={open}>
+			<PopupRoot why={why}>{children}</PopupRoot>
+		</Popover.Root>
 	);
 }
 
-const Grouped = createContext(false);
+export function PopoverAnchor({ asChild, ...props }: ComponentProps<typeof PopoverParts.Anchor>) {
+	const Element = asChild ? Slot : "div";
+	return <Element {...props} data-primitive="popover-anchor" ref={useAnchor()} />;
+}
+
+export function PopoverContent(props: ComponentProps<typeof PopoverParts.Content>) {
+	return <Floating {...props} focuses name="popover-content" parts={Popover} />;
+}
+
+/** The hoverable of the group a tooltip is in. */
+const Grouped = createContext<boolean | undefined>(undefined);
+/** The id of a tooltip's words, which describe its trigger. */
+const Words = createContext<string | undefined>(undefined);
 
 export function TooltipGroup({ delay = 500, hoverable = true, children }: ComponentProps<typeof TooltipParts.Group>) {
 	return (
-		<Tooltip.Provider delayDuration={delay} disableHoverableContent={!hoverable} skipDelayDuration={300}>
-			<Grouped value={true}>{children}</Grouped>
+		<Tooltip.Provider delay={delay} timeout={300}>
+			<Grouped value={hoverable}>{children}</Grouped>
 		</Tooltip.Provider>
 	);
 }
 
-export function TooltipRoot(props: PopupRootProps) {
-	const root = <Tooltip.Root {...props} />;
-	return use(Grouped) ? root : <TooltipGroup>{root}</TooltipGroup>;
+export function TooltipRoot({ open, onOpenChange, children }: PopupRootProps) {
+	const hoverable = use(Grouped);
+	const root = (
+		<Tooltip.Root
+			disableHoverablePopup={hoverable === false}
+			onOpenChange={(next) => onOpenChange?.(next)}
+			open={open}
+		>
+			<Words value={useId()}>{children}</Words>
+		</Tooltip.Root>
+	);
+	return hoverable === undefined ? <TooltipGroup>{root}</TooltipGroup> : root;
 }
 
-export function TooltipContent({ style, sideOffset = 4, collisionPadding = 8, ...props }: PlacedProps) {
+export function TooltipTrigger({ asChild, ...props }: ComponentProps<typeof TooltipParts.Trigger>) {
+	const words = use(Words);
 	return (
-		<Tooltip.Portal>
-			<Tooltip.Content
-				{...props}
-				collisionPadding={collisionPadding}
-				data-primitive="tooltip-content"
-				sideOffset={sideOffset}
-				style={measures("tooltip", style)}
-			/>
-		</Tooltip.Portal>
+		<Tooltip.Trigger
+			{...props}
+			render={(own, state) =>
+				drawn(
+					"tooltip-trigger",
+					"button",
+					asChild,
+					opened,
+				)({ ...own, "aria-describedby": state.open ? words : props["aria-describedby"] }, state)
+			}
+		/>
 	);
 }
 
-export function HoverCardRoot(props: ComponentProps<typeof HoverCardParts.Root>) {
-	return <HoverCard.Root {...props} />;
+export function TooltipContent(props: PlacedProps) {
+	return <Floating id={use(Words)} role="tooltip" {...props} name="tooltip-content" parts={Tooltip} />;
 }
 
-export function HoverCardContent({ style, sideOffset = 4, collisionPadding = 8, ...props }: PlacedProps) {
+const Delays = createContext<{ readonly delay?: number; readonly closeDelay?: number }>({});
+
+export function HoverCardRoot({
+	open,
+	onOpenChange,
+	openDelay = 700,
+	closeDelay = 300,
+	children,
+}: ComponentProps<typeof HoverCardParts.Root>) {
 	return (
-		<HoverCard.Portal>
-			<HoverCard.Content
-				{...props}
-				collisionPadding={collisionPadding}
-				data-primitive="hover-card-content"
-				sideOffset={sideOffset}
-				style={measures("hover-card", style)}
-			/>
-		</HoverCard.Portal>
+		<PreviewCard.Root onOpenChange={(next) => onOpenChange?.(next)} open={open}>
+			<Delays value={{ delay: openDelay, closeDelay }}>{children}</Delays>
+		</PreviewCard.Root>
 	);
+}
+
+export function HoverCardTrigger({ asChild, ...props }: ComponentProps<typeof HoverCardParts.Trigger>) {
+	return (
+		<PreviewCard.Trigger {...props} {...use(Delays)} render={drawn("hover-card-trigger", "a", asChild, opened)} />
+	);
+}
+
+export function HoverCardContent(props: PlacedProps) {
+	return <Floating {...props} name="hover-card-content" parts={PreviewCard} />;
 }

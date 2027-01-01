@@ -1,16 +1,17 @@
 import { type ComponentProps, createContext, use, useCallback, useEffect, useId, useMemo, useState } from "react";
+import { Checkbox, Menu, Radio, RadioGroup, Switch } from "./base-ui.js";
 import { Check, Down } from "./icons.tsx";
 import { MenuContent, MenuRadioItem, MenuRoot } from "./menu.tsx";
+import { checked, drawn, opened, Slot } from "./named.tsx";
 import type {
 	ButtonProps,
 	CheckProps,
 	FieldProps,
 	InputGroup,
 	PartProps,
-	Radio,
+	Radio as RadioParts,
 	SelectProps,
 } from "./primitives.web.ts";
-import { Checkbox, DropdownMenu, RadioGroup, Slot, Switch } from "./radix.js";
 
 export function ButtonPart({
 	variant = "primary",
@@ -27,7 +28,7 @@ export function ButtonPart({
 		"data-size": size,
 		"data-variant": variant,
 	};
-	return asChild ? <Slot.Root {...shared} /> : <button {...shared} type={type} />;
+	return asChild ? <Slot {...shared} /> : <button {...shared} type={type} />;
 }
 
 type FieldWords = {
@@ -49,7 +50,7 @@ export function FieldRoot({ orientation = "vertical", invalid = false, asChild =
 		return () => setSaid((now) => now.filter((each) => each !== own));
 	}, []);
 	const words = useMemo<FieldWords>(() => ({ id, invalid, said, say }), [id, invalid, said, say]);
-	const Element = asChild ? Slot.Root : "div";
+	const Element = asChild ? Slot : "div";
 	const labels = use(InLabel);
 	return (
 		<InField value={words}>
@@ -66,7 +67,7 @@ export function FieldRoot({ orientation = "vertical", invalid = false, asChild =
 
 export function FieldLabel({ asChild = false, ...props }: PartProps<"label">) {
 	const field = use(InField);
-	const Element = asChild ? Slot.Root : "label";
+	const Element = asChild ? Slot : "label";
 	return (
 		<InLabel value={true}>
 			<Element htmlFor={field?.id} id={field && `${field.id}-label`} {...props} data-primitive="field-label" />
@@ -84,7 +85,7 @@ function useSaid(given: string | undefined): string {
 }
 
 export function FieldDescription({ asChild = false, id, ...props }: PartProps<"p">) {
-	const Element = asChild ? Slot.Root : "p";
+	const Element = asChild ? Slot : "p";
 	return <Element {...props} data-primitive="field-description" id={useSaid(id)} />;
 }
 
@@ -93,7 +94,7 @@ export function FieldError({ children, ...props }: PartProps<"p">) {
 }
 
 function Wrong({ asChild = false, id, ...props }: PartProps<"p">) {
-	const Element = asChild ? Slot.Root : "p";
+	const Element = asChild ? Slot : "p";
 	return <Element role="alert" {...props} data-primitive="field-error" id={useSaid(id)} />;
 }
 
@@ -122,55 +123,78 @@ export function InputGroupAddon({
 	asChild = false,
 	...props
 }: ComponentProps<typeof InputGroup.Addon>) {
-	const Element = asChild ? Slot.Root : "div";
+	const Element = asChild ? Slot : "div";
 	return <Element {...props} data-align={align} data-primitive="input-group-addon" />;
+}
+
+function pressed<Props extends object>(props: Props) {
+	// SAFETY: Base UI types these as a span and hands them on as they are, to the button `drawn` makes of it.
+	return props as Omit<Props, keyof ComponentProps<"span">> & ComponentProps<"span">;
 }
 
 export function CheckboxPart({ onCheckedChange, ...props }: CheckProps) {
 	return (
 		<Checkbox.Root
-			{...props}
+			{...pressed(props)}
 			{...useControl(props)}
-			data-primitive="checkbox"
-			onCheckedChange={(next) => onCheckedChange(next === true)}
+			nativeButton
+			onCheckedChange={(next) => onCheckedChange(next)}
+			render={drawn("checkbox", "button", false, checked)}
 		>
-			<Checkbox.Indicator data-primitive="checkbox-indicator">
+			<Checkbox.Indicator render={drawn("checkbox-indicator", "span", false, checked)}>
 				<Check />
 			</Checkbox.Indicator>
 		</Checkbox.Root>
 	);
 }
 
-export function SwitchPart({ size = "medium", ...props }: CheckProps & { readonly size?: "small" | "medium" }) {
+export function SwitchPart({
+	size = "medium",
+	onCheckedChange,
+	...props
+}: CheckProps & { readonly size?: "small" | "medium" }) {
 	return (
-		<Switch.Root {...props} {...useControl(props)} data-primitive="switch" data-size={size}>
-			<Switch.Thumb data-primitive="switch-thumb" />
+		<Switch.Root
+			{...pressed(props)}
+			{...useControl(props)}
+			data-size={size}
+			nativeButton
+			onCheckedChange={(next) => onCheckedChange(next)}
+			render={drawn("switch", "button", false, checked)}
+		>
+			<Switch.Thumb render={drawn("switch-thumb", "span", false, checked)} />
 		</Switch.Root>
 	);
 }
 
-export function RadioGroupPart(props: ComponentProps<typeof Radio.Group>) {
+export function RadioGroupPart({ asChild, onValueChange, ...props }: ComponentProps<typeof RadioParts.Group>) {
 	const field = use(InField);
 	const { "aria-describedby": describedBy, "aria-invalid": invalid } = useControl(props);
 	return (
 		<InField value={undefined}>
-			<RadioGroup.Root
+			<RadioGroup
 				aria-labelledby={props["aria-label"] === undefined && field ? `${field.id}-label` : undefined}
 				{...props}
 				aria-describedby={describedBy}
 				aria-invalid={invalid}
-				data-primitive="radio-group"
+				onValueChange={(next) => onValueChange(next)}
+				render={drawn("radio-group", "div", asChild)}
 			/>
 		</InField>
 	);
 }
 
 /** Each item has a `Field` of its own for its label: the one around the group names the group. */
-export function RadioItem(props: ComponentProps<typeof Radio.Item>) {
+export function RadioItem(props: ComponentProps<typeof RadioParts.Item>) {
 	return (
-		<RadioGroup.Item {...props} {...useControl(props)} data-primitive="radio">
-			<RadioGroup.Indicator data-primitive="radio-indicator" />
-		</RadioGroup.Item>
+		<Radio.Root
+			{...pressed(props)}
+			{...useControl(props)}
+			nativeButton
+			render={drawn("radio", "button", false, checked)}
+		>
+			<Radio.Indicator render={drawn("radio-indicator", "span", false, checked)} />
+		</Radio.Root>
 	);
 }
 
@@ -182,7 +206,7 @@ export function SelectPart({ label, value, onValueChange, options, placeholder =
 	const shown = `${control.id ?? own}-value`;
 	return (
 		<MenuRoot>
-			<DropdownMenu.Trigger
+			<Menu.Trigger
 				type="button"
 				// Both what is chosen here and the choice made: the button's words are only the second.
 				aria-label={label && `${label}: ${chosen ?? placeholder}`}
@@ -190,7 +214,7 @@ export function SelectPart({ label, value, onValueChange, options, placeholder =
 				{...props}
 				{...control}
 				data-placeholder={chosen === undefined ? "" : undefined}
-				data-primitive="select"
+				render={drawn("select", "button", false, opened)}
 			>
 				<span data-primitive="select-value" id={shown}>
 					{chosen ?? placeholder}
@@ -198,15 +222,15 @@ export function SelectPart({ label, value, onValueChange, options, placeholder =
 				<span data-primitive="select-icon">
 					<Down />
 				</span>
-			</DropdownMenu.Trigger>
+			</Menu.Trigger>
 			<MenuContent align="start">
-				<DropdownMenu.RadioGroup onValueChange={onValueChange} value={value}>
+				<Menu.RadioGroup onValueChange={(next) => onValueChange(next)} value={value}>
 					{options.map((option) => (
 						<MenuRadioItem disabled={option.disabled} key={option.value} value={option.value}>
 							{option.label}
 						</MenuRadioItem>
 					))}
-				</DropdownMenu.RadioGroup>
+				</Menu.RadioGroup>
 			</MenuContent>
 		</MenuRoot>
 	);

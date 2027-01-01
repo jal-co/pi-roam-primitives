@@ -2,7 +2,7 @@
 	"root": true,
 	"extends": ["@earendil-works/pi-roam/biome.plugin.json"],
 	"files": {
-		"includes": ["**", "!!**/node_modules", "!!site/dist", "!radix.js", "!radix.d.ts", "!primitives.web.ts"]
+		"includes": ["**", "!!**/node_modules", "!!site/dist", "!base-ui.js", "!base-ui.d.ts", "!primitives.web.ts"]
 	},
 	"linter": {
 		"rules": {

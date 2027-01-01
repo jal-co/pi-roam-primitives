@@ -116,5 +116,5 @@ style it.
 
 ## Built on
 
-[Radix Primitives](https://www.radix-ui.com/primitives) and [cmdk](https://cmdk.paco.me), both MIT, bundled in `radix.js`. Run
-`npm run radix` in `site/` to rebuild it. [`CREDITS.md`](CREDITS.md) lists everything else.
+[Base UI](https://base-ui.com) and [cmdk](https://cmdk.paco.me), both MIT, bundled in `base-ui.js`. Run
+`npm run base-ui` in `site/` to rebuild it. [`CREDITS.md`](CREDITS.md) lists everything else.

@@ -10,5 +10,5 @@
 		"noEmit": true,
 		"allowImportingTsExtensions": true
 	},
-	"files": ["radix.ts"]
+	"files": ["base-ui.ts"]
 }

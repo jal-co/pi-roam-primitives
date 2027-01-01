@@ -12,8 +12,9 @@ what agents read before they draw with it. This repository is public. `CLAUDE.md
   props freely. A part whose meaning changes gets a new name, and the old one stays.
 - **Plain look only**, from `--semantic-*` tokens, in `@layer primitives.base`. Themes write in `primitives.theme`.
 - **No links in the repository.** Pi refuses to install one with a linked file in it.
-- **`package.json`.** No `dependencies`: `radix.js` is bundled, so an install brings nothing else.
-- Don't format `radix.js` and `radix.d.ts`. `npm run radix` in `site/` makes them.
+- **`package.json`.** No `dependencies`: `base-ui.js` is bundled, so an install brings nothing else.
+- Don't format `base-ui.js` and `base-ui.d.ts`. `npm run base-ui` in `site/` makes them. All parts of Base UI come from there, also
+  the few that Pi Roam shares with plugins: parts of two copies don't know of each other, so one Escape would close both.
 - **Screens.** Look at 1280, 962 by 676 and 390 wide, in light and dark, with a theme and without.
 - **Pushing publishes.** A push to `main` reaches everyone who updates, and the demo. Ask first.
 - **Nothing private** in code, tests or screenshots.

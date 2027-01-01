@@ -13,6 +13,8 @@
 
 - It has a repository of its own, out of [pi-roam-stuff](https://github.com/jal-co/pi-roam-stuff). Install it from
   `git:github.com/jal-co/pi-roam-primitives` in place of the folder there.
+- The parts stand on [Base UI](https://base-ui.com), as Pi Roam's own do, in place of Radix. Names, props and looks stay. The
+  arrow keys now also stop at a disabled tab or menu item, so that a screen reader says it is there.
 
 ### Fixed
 
